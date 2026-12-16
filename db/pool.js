@@ -62,7 +62,7 @@ async function initNeonDatabase() {
     );
 
     CREATE TABLE IF NOT EXISTS tables_state (
-      salon_id TEXT NOT NULL,
+      salon_id TEXT NOT NULL DEFAULT 'genel-salon',
       table_no TEXT NOT NULL,
       title TEXT NOT NULL DEFAULT 'Boş Masa',
       game_mode TEXT NOT NULL DEFAULT '101 Okey',
@@ -96,12 +96,23 @@ async function initNeonDatabase() {
       details_json JSONB NOT NULL DEFAULT '{}'::jsonb,
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
+  `);
 
+  // Eski şemadan kalma tablolarda eksik sütunlar varsa güvenli biçimde ekle
+  await pool.query(`
+    ALTER TABLE chat_messages ADD COLUMN IF NOT EXISTS salon_id TEXT NOT NULL DEFAULT 'genel-salon';
+    ALTER TABLE chat_messages ADD COLUMN IF NOT EXISTS kind TEXT NOT NULL DEFAULT 'chat';
+    ALTER TABLE chat_messages ADD COLUMN IF NOT EXISTS role_key TEXT NOT NULL DEFAULT 'uye';
+    ALTER TABLE chat_messages ADD COLUMN IF NOT EXISTS chat_color TEXT NOT NULL DEFAULT '#eef5ff';
+    ALTER TABLE tables_state ADD COLUMN IF NOT EXISTS salon_id TEXT NOT NULL DEFAULT 'genel-salon';
+  `);
+
+  await pool.query(`
     CREATE INDEX IF NOT EXISTS idx_chat_messages_salon_id ON chat_messages (salon_id, id DESC);
     CREATE INDEX IF NOT EXISTS idx_users_role_key ON users (role_key);
   `);
 
-  console.log('[Neon PG] Tüm tablolar ve indeksler hazır.');
+  console.log('[Neon PG] Tüm tablolar, kolon geçişleri ve indeksler hazır.');
   return true;
 }
 

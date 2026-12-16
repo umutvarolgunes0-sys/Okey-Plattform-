@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>101 &amp; Okey Salon Platformu — Lobi, Masalar, Sohbet &amp; Yetki Sistemi</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --panel: #0f172a;
+      --card: #13223b;
+      --border: rgba(148, 163, 184, 0.2);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --gold: #facc15;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", Tahoma, Arial, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
+
+    header {
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .brand { font-weight: 800; color: var(--gold); font-size: 1rem; }
+    .nav-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tab-btn {
+      background: #1e293b;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 7px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active { background: var(--accent); color: #06101e; border-color: var(--accent); }
+    .auth-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 0.8rem; }
+
+    .layout {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 220px minmax(0, 1fr) 260px;
+      min-height: calc(100vh - 54px);
+    }
+    @media (max-width: 1024px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    aside.left-col, aside.right-col {
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    aside.right-col { border-right: none; border-left: 1px solid var(--border); }
+
+    .section-title {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 700;
+    }
+
+    .salon-item {
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid transparent;
+      cursor: pointer;
+      font-size: 0.82rem;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .salon-item.active { border-color: var(--accent); background: rgba(56,189,248,0.12); color: var(--accent); font-weight: 700; }
+
+    main.center-col {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    /* 6 Masa Izgarası */
+    .tables-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 820px) { .tables-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 520px) { .tables-grid { grid-template-columns: 1fr; } }
+
+    .masa-kart {
+      background: linear-gradient(180deg, #1659b3 0%, #0d3a7a 100%);
+      border: 1px solid rgba(125,211,252,0.35);
+      border-radius: 10px;
+      padding: 8px 10px;
+      min-height: 116px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .masa-ust { display: flex; justify-content: space-between; font-size: 0.74rem; font-weight: 700; }
+    .masa-orta-duzen {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      grid-template-rows: auto auto auto;
+      align-items: center;
+      justify-items: center;
+      gap: 4px;
+      margin-top: 6px;
+    }
+    .koltuk-kuzey { grid-column: 2; grid-row: 1; }
+    .koltuk-bati  { grid-column: 1; grid-row: 2; }
+    .masa-gobek   { grid-column: 2; grid-row: 2; background: rgba(255,255,255,0.14); padding: 3px 8px; border-radius: 6px; font-size: 0.68rem; font-weight: 800; color: #fef08a; }
+    .koltuk-dogu  { grid-column: 3; grid-row: 2; }
+    .koltuk-guney { grid-column: 2; grid-row: 3; }
+
+    .btn-oyna {
+      background: var(--gold);
+      color: #090d16;
+      border: none;
+      border-radius: 5px;
+      padding: 2px 8px;
+      font-size: 0.66rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .koltuk-dolu {
+      background: rgba(7,15,30,0.8);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 5px;
+      padding: 2px 6px;
+      font-size: 0.66rem;
+      max-width: 84px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Sohbet Alanı */
+    .chat-box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-height: 220px;
+    }
+    .chat-messages {
+      flex: 1;
+      padding: 10px 12px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 260px;
+      font-size: 0.84rem;
+    }
+    .chat-line { padding: 4px 8px; border-radius: 6px; background: rgba(255,255,255,0.02); }
+    .role-tag {
+      font-size: 0.65rem;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-weight: 800;
+      color: #070b14;
+      margin-right: 5px;
+      display: inline-block;
+    }
+    .chat-form {
+      display: flex;
+      gap: 8px;
+      padding: 8px;
+      border-top: 1px solid var(--border);
+      align-items: center;
+    }
+    .chat-form input[type="text"] {
+      flex: 1;
+      background: #070b14;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 8px;
+    }
+
+    /* Online Kullanıcı & Sağ Tık Yetki Menüsü */
+    .online-user {
+      padding: 7px 9px;
+      border-radius: 7px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border);
+      margin-bottom: 6px;
+      font-size: 0.8rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: context-menu;
+      user-select: none;
+    }
+    #contextMenu {
+      position: fixed;
+      display: none;
+      z-index: 9999;
+      background: #0f172a;
+      border: 1px solid var(--accent);
+      border-radius: 8px;
+      padding: 6px;
+      min-width: 195px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.65);
+    }
+    #contextMenu button, #contextMenu select {
+      width: 100%;
+      margin-bottom: 5px;
+      padding: 6px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #1e293b;
+      color: #fff;
+      font-size: 0.76rem;
+      text-align: left;
+      cursor: pointer;
+    }
+    #contextMenu button:last-child { margin-bottom: 0; }
+
+    .panel-view {
+      display: none;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .panel-view.active { display: block; }
+    .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; margin-bottom: 10px; }
+    input, select, button.primary {
+      padding: 8px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: #070b14;
+      color: var(--text);
+      font-size: 0.8rem;
+    }
+    button.primary { background: var(--accent); color: #06101e; font-weight: 700; cursor: pointer; border: none; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.78rem; margin-top: 8px; }
+    th, td { border-bottom: 1px solid var(--border); padding: 6px 8px; text-align: left; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">101 &amp; OKEY SALON SİSTEMİ</div>
+    <nav class="nav-tabs" aria-label="Ana Bölümler">
+      <button type="button" class="tab-btn active" data-view="lobbyView" onclick="switchView('lobbyView')">Lobi &amp; Masalar</button>
+      <button type="button" class="tab-btn" data-view="profileView" onclick="switchView('profileView')">Profil &amp; Avatar</button>
+      <button type="button" class="tab-btn" data-view="adminView" onclick="switchView('adminView')">Yönetim Paneli</button>
+      <button type="button" class="tab-btn" data-view="devView" onclick="switchView('devView')">Geliştirici Paneli</button>
+    </nav>
+    <div class="auth-bar" id="authBar">
+      <input type="text" id="authUser" placeholder="Kullanıcı adı" style="width:120px" />
+      <input type="password" id="authPass" placeholder="Şifre" style="width:110px" />
+      <button type="button" class="primary" onclick="loginUser()">Giriş</button>
+      <button type="button" class="tab-btn" onclick="registerUser()">Kayıt Ol</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="left-col">
+      <div>
+        <div class="section-title">Salonlar</div>
+        <div id="salonList"></div>
+      </div>
+      <div>
+        <div class="section-title">Yetki Hiyerarşisi</div>
+        <div id="hierarchyList" style="font-size:0.74rem;line-height:1.5;"></div>
+      </div>
+    </aside>
+
+    <main class="center-col">
+      <section id="lobbyView" class="panel-view active" style="background:transparent;border:none;padding:0;display:flex;flex-direction:column;gap:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <strong id="activeSalonTitle" style="color:var(--accent);font-size:0.9rem;">101 &amp; Okey Ana Salon — 6 Masa</strong>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="tab-btn" onclick="dealJavaEngine('101')">Java 101 Dağıt</button>
+            <button type="button" class="tab-btn" onclick="dealJavaEngine('OKEY')">Java Okey Dağıt</button>
+            <button type="button" class="primary" onclick="openGameStage('1', 0)">Oyun Penceresi</button>
+          </div>
+        </div>
+
+        <div id="sixTablesGrid" class="tables-grid"></div>
+        <div id="javaEngineOutput" style="font-size:0.75rem;color:#fde047;"></div>
+
+        <div class="chat-box">
+          <div id="chatMessages" class="chat-messages"></div>
+          <form class="chat-form" onsubmit="sendChat(event)">
+            <input type="color" id="chatColorInput" value="#eef5ff" title="Sohbet Yazı Rengi" onchange="saveChatColor(this.value)" />
+            <input type="text" id="chatInput" placeholder="Sohbete mesaj yazın..." autocomplete="off" />
+            <button type="submit" class="primary">Gönder</button>
+          </form>
+        </div>
+      </section>
+
+      <section id="profileView" class="panel-view">
+        <h3 style="margin-bottom:10px;color:var(--accent);">Profil, Avatar &amp; Sohbet Yazı Rengi</h3>
+        <div class="form-row">
+          <input type="text" id="avatarUrlInput" placeholder="Avatar URL (https://...)" />
+          <input type="text" id="bioInput" placeholder="Kısa profil notu..." />
+          <input type="color" id="profileColorInput" value="#eef5ff" />
+          <button type="button" class="primary" onclick="saveProfile()">Profili Kaydet</button>
+        </div>
+        <div id="profileInfoBox" style="font-size:0.82rem;color:var(--muted);">Henüz giriş yapılmadı.</div>
+      </section>
+
+      <section id="adminView" class="panel-view">
+        <h3 style="margin-bottom:10px;color:var(--gold);">Yönetim Paneli — Masa, Kullanıcı &amp; Yetkili Ayarları</h3>
+        <div class="section-title">Masa Ayarı</div>
+        <div class="form-row">
+          <input type="text" id="tblNoInput" placeholder="Masa No (1-6)" />
+          <input type="text" id="tblTitleInput" placeholder="Masa Başlığı" />
+          <select id="tblModeInput">
+            <option value="101 Okey">101 Okey</option>
+            <option value="101 Eşli">101 Eşli</option>
+            <option value="Klasik Okey">Klasik Okey</option>
+          </select>
+          <button type="button" class="primary" onclick="saveTableSettings()">Masa Kaydet</button>
+        </div>
+
+        <div class="section-title" style="margin-top:12px;">Kullanıcı &amp; Yetkili Ayarı</div>
+        <div class="form-row">
+          <input type="text" id="targetUserInput" placeholder="Hedef kullanıcı adı" />
+          <select id="targetRoleInput"></select>
+          <input type="number" id="targetPointsInput" placeholder="Puan" />
+          <label style="display:flex;align-items:center;gap:4px;font-size:0.8rem;">
+            <input type="checkbox" id="targetGoldInput" /> Gold Üye
+          </label>
+          <button type="button" class="primary" onclick="saveUserAndRole()">Kaydet</button>
+        </div>
+        <div id="adminFeedback" style="font-size:0.8rem;color:var(--accent);margin-bottom:8px;"></div>
+        <div id="usersTableWrap"></div>
+      </section>
+
+      <section id="devView" class="panel-view">
+        <h3 style="margin-bottom:10px;color:#38bdf8;">Geliştirici / Yazılımcı Paneli</h3>
+        <div class="form-row">
+          <input type="text" id="newSalonNameInput" placeholder="Yeni Salon Adı" />
+          <select id="newSalonGameType">
+            <option value="101">101</option>
+            <option value="Okey">Okey</option>
+          </select>
+          <select id="newSalonMinRole"></select>
+          <button type="button" class="primary" onclick="createSalon()">Salon Ekle</button>
+        </div>
+        <pre id="devDiagBox" style="background:#070b14;padding:10px;border-radius:8px;font-size:0.75rem;overflow:auto;"></pre>
+      </section>
+    </main>
+
+    <aside class="right-col">
+      <div class="section-title">Çevrimiçi Kullanıcılar (Sağ Tık: Yetki Menüsü)</div>
+      <div id="onlineUsersList"></div>
+    </aside>
+  </div>
+
+  <!-- Yetkili Sağ Tık Menüsü -->
+  <div id="contextMenu">
+    <div id="ctxTargetTitle" style="font-size:0.76rem;font-weight:800;color:var(--gold);padding:4px 6px;"></div>
+    <button type="button" onclick="ctxAction('mute')">10 Dakika Sustur</button>
+    <button type="button" onclick="ctxAction('unmute')">Susturmayı Kaldır</button>
+    <button type="button" onclick="ctxAction('kick')">Odadan At (Kick)</button>
+    <button type="button" onclick="ctxAction('ban')">Hesabı Yasakla (Ban)</button>
+    <select id="ctxRoleSelect" onchange="ctxRoleChange(this.value)">
+      <option value="">Yetki Ata...</option>
+    </select>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    const socket = window.io({ transports: ["websocket", "polling"] });
+    let state = {
+      token: localStorage.getItem("okey_token") || "",
+      user: null,
+      roles: [],
+      salons: [],
+      activeSalonId: "genel-salon",
+      tables: [],
+      onlineUsers: [],
+      messages: [],
+      contextTarget: ""
+    };
+
+    function switchView(viewId) {
+      document.querySelectorAll(".panel-view").forEach((el) => el.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.view === viewId));
+      const target = document.getElementById(viewId);
+      if (target) target.classList.add("active");
+      if (viewId === "adminView" || viewId === "devView") refreshAdminUsers();
+    }
+
+    function openGameStage(tableNo, seatIndex) {
+      const nick = state.user?.username || "Misafir";
+      const url = `game.html?salon=${encodeURIComponent(state.activeSalonId)}&table=${encodeURIComponent(tableNo)}&seat=${seatIndex}&nick=${encodeURIComponent(nick)}`;
+      window.open(url, `okey_stage_${tableNo}`, "popup=yes,width=1180,height=760,resizable=yes");
+    }
+
+    async function apiCall(url, method = "GET", body = null) {
+      const headers = { "Content-Type": "application/json" };
+      if (state.token) headers["Authorization"] = `Bearer ${state.token}`;
+      const res = await fetch(url, {
+        method,
+        headers,
+        body: body ? JSON.stringify(body) : undefined
+      });
+      return res.json();
+    }
+
+    async function registerUser() {
+      const username = document.getElementById("authUser").value.trim();
+      const password = document.getElementById("authPass").value;
+      const data = await apiCall("/api/auth/register", "POST", { username, password });
+      if (!data.ok) return alert(data.message || "Kayıt başarısız.");
+      state.token = data.token;
+      state.user = data.user;
+      localStorage.setItem("okey_token", data.token);
+      socket.emit("auth:session", { token: data.token, username: data.user.username });
+      renderAuthBar();
+      renderProfile();
+    }
+
+    async function loginUser() {
+      const username = document.getElementById("authUser").value.trim();
+      const password = document.getElementById("authPass").value;
+      const data = await apiCall("/api/auth/login", "POST", { username, password });
+      if (!data.ok) return alert(data.message || "Giriş başarısız.");
+      state.token = data.token;
+      state.user = data.user;
+      localStorage.setItem("okey_token", data.token);
+      socket.emit("auth:session", { token: data.token, username: data.user.username });
+      renderAuthBar();
+      renderProfile();
+    }
+
+    function renderAuthBar() {
+      const bar = document.getElementById("authBar");
+      if (!state.user) return;
+      bar.innerHTML = `
+        <span style="color:${state.user.roleColor};font-weight:700;">[${state.user.roleBadge}] ${state.user.username}</span>
+        <span>Puan: <b>${state.user.points}</b></span>
+        <button type="button" class="tab-btn" onclick="logoutUser()">Çıkış</button>
+      `;
+    }
+
+    function logoutUser() {
+      state.token = "";
+      state.user = null;
+      localStorage.removeItem("okey_token");
+      location.reload();
+    }
+
+    function renderProfile() {
+      const box = document.getElementById("profileInfoBox");
+      if (!state.user) {
+        box.textContent = "Profil ve avatar ayarlamak için giriş yapın.";
+        return;
+      }
+      document.getElementById("avatarUrlInput").value = state.user.avatarUrl || "";
+      document.getElementById("bioInput").value = state.user.bio || "";
+      document.getElementById("profileColorInput").value = state.user.chatColor || "#eef5ff";
+      document.getElementById("chatColorInput").value = state.user.chatColor || "#eef5ff";
+      box.innerHTML = `<b>${state.user.username}</b> — Yetki: <b>${state.user.roleLabel}</b> (Seviye ${state.user.roleLevel}) | Gold: <b>${state.user.isGold ? "Aktif" : "Yok"}</b>`;
+    }
+
+    async function saveProfile() {
+      const avatarUrl = document.getElementById("avatarUrlInput").value.trim();
+      const bio = document.getElementById("bioInput").value.trim();
+      const chatColor = document.getElementById("profileColorInput").value;
+      const data = await apiCall("/api/user/profile", "PUT", { avatarUrl, bio, chatColor });
+      if (!data.ok) return alert(data.message || "Kaydedilemedi.");
+      state.user = data.user;
+      renderProfile();
+      alert("Profil kaydedildi.");
+    }
+
+    async function saveChatColor(color) {
+      if (!state.token) return;
+      const data = await apiCall("/api/user/profile", "PUT", { chatColor: color });
+      if (data.ok) state.user = data.user;
+    }
+
+    function sendChat(e) {
+      e.preventDefault();
+      const input = document.getElementById("chatInput");
+      const text = input.value.trim();
+      if (!text) return;
+      const chatColor = document.getElementById("chatColorInput").value;
+      socket.emit("chat:send", { salonId: state.activeSalonId, text, chatColor });
+      input.value = "";
+    }
+
+    function renderSalons() {
+      const wrap = document.getElementById("salonList");
+      wrap.innerHTML = "";
+      for (const s of state.salons) {
+        const div = document.createElement("div");
+        div.className = `salon-item ${s.id === state.activeSalonId ? "active" : ""}`;
+        div.innerHTML = `<span>${s.name}</span><small>${s.gameType}</small>`;
+        div.onclick = () => {
+          state.activeSalonId = s.id;
+          socket.emit("salon:switch", { salonId: s.id });
+        };
+        wrap.appendChild(div);
+      }
+      const activeObj = state.salons.find((x) => x.id === state.activeSalonId);
+      document.getElementById("activeSalonTitle").textContent = `${activeObj ? activeObj.name : "Salon"} — 6 Masa`;
+    }
+
+    function renderHierarchy() {
+      const wrap = document.getElementById("hierarchyList");
+      wrap.innerHTML = state.roles
+        .map((r) => `<div><span style="color:${r.color};font-weight:700;">${r.level} • ${r.label}</span></div>`)
+        .join("");
+
+      const roleSelects = [document.getElementById("targetRoleInput"), document.getElementById("newSalonMinRole"), document.getElementById("ctxRoleSelect")];
+      for (const sel of roleSelects) {
+        if (!sel) continue;
+        const firstOpt = sel.options[0]?.value === "" ? '<option value="">Yetki Ata...</option>' : "";
+        sel.innerHTML = firstOpt + state.roles.map((r) => `<option value="${r.key}">${r.level} - ${r.label}</option>`).join("");
+      }
+    }
+
+    function renderSixTables() {
+      const grid = document.getElementById("sixTablesGrid");
+      grid.innerHTML = "";
+      const posCls = ["koltuk-kuzey", "koltuk-dogu", "koltuk-guney", "koltuk-bati"];
+
+      for (const t of state.tables.slice(0, 6)) {
+        const card = document.createElement("div");
+        card.className = "masa-kart";
+        card.innerHTML = `
+          <div class="masa-ust">
+            <span><b style="color:#fde047;">${t.tableNo}</b> ${t.title}</span>
+            <span>${t.occupancy}</span>
+          </div>
+        `;
+        const duzen = document.createElement("div");
+        duzen.className = "masa-orta-duzen";
+
+        t.seats.forEach((occ, idx) => {
+          const slot = document.createElement("div");
+          slot.className = posCls[idx];
+          if (occ) {
+            slot.innerHTML = `<span class="koltuk-dolu">${occ}</span>`;
+          } else {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "btn-oyna";
+            btn.textContent = "OYNA";
+            btn.onclick = () => {
+              socket.emit("table:seat:action", { salonId: state.activeSalonId, tableNo: t.tableNo, seatIndex: idx });
+              openGameStage(t.tableNo, idx);
+            };
+            slot.appendChild(btn);
+          }
+          duzen.appendChild(slot);
+        });
+
+        const gobek = document.createElement("div");
+        gobek.className = "masa-gobek";
+        gobek.textContent = /101/i.test(t.gameMode) ? "101" : "OKEY";
+        duzen.appendChild(gobek);
+
+        card.appendChild(duzen);
+        grid.appendChild(card);
+      }
+    }
+
+    function appendChatLine(m) {
+      const box = document.getElementById("chatMessages");
+      const line = document.createElement("div");
+      line.className = "chat-line";
+      line.style.color = m.chatColor || "#eef5ff";
+      const badge = m.roleBadge ? `<span class="role-tag" style="background:${m.roleColor || "#38bdf8"};">${m.roleBadge}</span>` : "";
+      line.innerHTML = `${badge}<b>${m.username}:</b> <span>${m.text}</span>`;
+      box.appendChild(line);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function renderMessages() {
+      const box = document.getElementById("chatMessages");
+      box.innerHTML = "";
+      state.messages.forEach(appendChatLine);
+    }
+
+    function renderOnlineUsers() {
+      const wrap = document.getElementById("onlineUsersList");
+      wrap.innerHTML = "";
+      for (const u of state.onlineUsers) {
+        const div = document.createElement("div");
+        div.className = "online-user";
+        div.innerHTML = `
+          <span><span class="role-tag" style="background:${u.roleColor};">${u.roleBadge}</span><b>${u.username}</b></span>
+          <small style="color:var(--muted);">${u.tableNo ? `M${u.tableNo}` : "Salon"}</small>
+        `;
+        div.addEventListener("contextmenu", (ev) => {
+          ev.preventDefault();
+          openContextMenu(ev.clientX, ev.clientY, u.username);
+        });
+        wrap.appendChild(div);
+      }
+    }
+
+    function openContextMenu(x, y, username) {
+      state.contextTarget = username;
+      const menu = document.getElementById("contextMenu");
+      document.getElementById("ctxTargetTitle").textContent = `İşlem: ${username}`;
+      menu.style.left = `${Math.min(x, window.innerWidth - 210)}px`;
+      menu.style.top = `${Math.min(y, window.innerHeight - 190)}px`;
+      menu.style.display = "block";
+    }
+
+    function ctxAction(action) {
+      if (!state.contextTarget) return;
+      socket.emit("mod:action", { action, targetUsername: state.contextTarget });
+      document.getElementById("contextMenu").style.display = "none";
+    }
+
+    function ctxRoleChange(roleKey) {
+      if (!state.contextTarget || !roleKey) return;
+      socket.emit("mod:action", { action: "set_role", targetUsername: state.contextTarget, roleKey });
+      document.getElementById("contextMenu").style.display = "none";
+    }
+
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest("#contextMenu")) {
+        document.getElementById("contextMenu").style.display = "none";
+      }
+    });
+
+    async function saveTableSettings() {
+      const tableNo = document.getElementById("tblNoInput").value.trim();
+      const title = document.getElementById("tblTitleInput").value.trim();
+      const gameMode = document.getElementById("tblModeInput").value;
+      const res = await apiCall("/api/tables/settings", "POST", { salonId: state.activeSalonId, tableNo, title, gameMode });
+      document.getElementById("adminFeedback").textContent = res.ok ? "Masa ayarı kaydedildi." : (res.message || "Hata");
+    }
+
+    async function saveUserAndRole() {
+      const username = document.getElementById("targetUserInput").value.trim();
+      const roleKey = document.getElementById("targetRoleInput").value;
+      const points = document.getElementById("targetPointsInput").value;
+      const isGold = document.getElementById("targetGoldInput").checked;
+
+      const uRes = await apiCall("/api/admin/user-settings", "POST", {
+        username,
+        points: points !== "" ? Number(points) : undefined,
+        isGold
+      });
+      if (roleKey) {
+        await apiCall("/api/admin/role-assign", "POST", { username, roleKey });
+      }
+      document.getElementById("adminFeedback").textContent = uRes.ok ? "Kullanıcı ve yetki güncellendi." : (uRes.message || "Hata");
+      refreshAdminUsers();
+    }
+
+    async function createSalon() {
+      const name = document.getElementById("newSalonNameInput").value.trim();
+      const gameType = document.getElementById("newSalonGameType").value;
+      const minRoleKey = document.getElementById("newSalonMinRole").value || "misafir";
+      const res = await apiCall("/api/salons", "POST", { name, gameType, minRoleKey });
+      alert(res.ok ? "Yeni salon eklendi." : (res.message || "Hata"));
+    }
+
+    async function refreshAdminUsers() {
+      const data = await apiCall("/api/admin/users");
+      document.getElementById("devDiagBox").textContent = JSON.stringify({
+        activeUser: state.user,
+        rolesCount: state.roles.length,
+        salonsCount: state.salons.length,
+        onlineCount: state.onlineUsers.length
+      }, null, 2);
+
+      if (!data.ok || !Array.isArray(data.users)) return;
+      const rows = data.users
+        .map((u) => `<tr><td><b>${u.username}</b></td><td>${u.roleLabel} (${u.roleLevel})</td><td>${u.isGold ? "Evet" : "Hayır"}</td><td>${u.points}</td></tr>`)
+        .join("");
+      document.getElementById("usersTableWrap").innerHTML = `<table><thead><tr><th>Üye</th><th>Yetki</th><th>Gold</th><th>Puan</th></tr></thead><tbody>${rows}</tbody></table>`;
+    }
+
+    async function dealJavaEngine(mod) {
+      const data = await apiCall(`/api/java-engine/deal?mod=${encodeURIComponent(mod)}`);
+      document.getElementById("javaEngineOutput").textContent =
+        `Motor: ${data.motor} | Mod: ${data.mod} | Dağıtılan El: ${data.elTasSayisi} taş`;
+    }
+
+    socket.on("connect", () => {
+      if (state.token) socket.emit("auth:session", { token: state.token });
+    });
+
+    socket.on("platform:state", (snap) => {
+      state.roles = snap.roles || [];
+      state.salons = snap.salons || [];
+      state.activeSalonId = snap.activeSalonId || state.activeSalonId;
+      state.tables = snap.tables || [];
+      state.onlineUsers = snap.onlineUsers || [];
+      state.messages = snap.messages || [];
+      renderHierarchy();
+      renderSalons();
+      renderSixTables();
+      renderMessages();
+      renderOnlineUsers();
+    });
+
+    socket.on("chat:message", (msg) => {
+      if (msg.salonId === state.activeSalonId) {
+        state.messages.push(msg);
+        appendChatLine(msg);
+      }
+    });
+
+    socket.on("mod:kicked", (info) => {
+      alert(info?.reason || "Oturum sonlandırıldı.");
+      logoutUser();
+    });
+  </script>
+</body>
+</html>

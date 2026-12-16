@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>101 &amp; Okey Masa Sahnesi</title>
+  <style>
+    body { margin: 0; background: #070b14; color: #f1f5f9; font-family: "Segoe UI", Arial, sans-serif; padding: 18px; }
+    .box { max-width: 900px; margin: 0 auto; background: #0f172a; border: 1px solid rgba(148,163,184,0.2); border-radius: 12px; padding: 18px; }
+    .tiles { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+    .tile { background: #fef9c3; color: #0f172a; font-weight: 800; padding: 6px 10px; border-radius: 6px; font-size: 0.85rem; }
+    button { background: #38bdf8; color: #06101e; border: none; padding: 8px 14px; border-radius: 8px; font-weight: 700; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <h2 id="stageHeading">Masa Sahnesi</h2>
+      <button type="button" onclick="window.close()">Pencereyi Kapat</button>
+    </div>
+    <p id="stageMeta" style="color:#94a3b8;margin-top:6px;"></p>
+    <div style="margin-top:12px;">
+      <button type="button" onclick="loadHand('101')">101 Eli Dağıt</button>
+      <button type="button" onclick="loadHand('OKEY')">Okey Eli Dağıt</button>
+    </div>
+    <div id="tilesWrap" class="tiles"></div>
+  </div>
+  <script>
+    const q = new URLSearchParams(location.search);
+    const tableNo = q.get("table") || "1";
+    const seat = Number(q.get("seat") || 0) + 1;
+    const nick = q.get("nick") || "Misafir";
+    document.getElementById("stageHeading").textContent = `Masa #${tableNo} — 101 & Okey`;
+    document.getElementById("stageMeta").textContent = `Oyuncu: ${nick} | Koltuk: ${seat}`;
+
+    async function loadHand(mod) {
+      const res = await fetch(`/api/java-engine/deal?mod=${encodeURIComponent(mod)}`);
+      const data = await res.json();
+      const wrap = document.getElementById("tilesWrap");
+      wrap.innerHTML = "";
+      for (const t of (data.ornekEl || [])) {
+        const d = document.createElement("div");
+        d.className = "tile";
+        d.textContent = t.sahteOkey ? "SAHTE OKEY" : `${t.renk.toUpperCase()} ${t.sayi}`;
+        wrap.appendChild(d);
+      }
+    }
+    loadHand("101");
+  </script>
+</body>
+</html>

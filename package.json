@@ -1,0 +1,17 @@
+{
+  "name": "okey-101-neon-socket-platform",
+  "version": "2.0.0",
+  "description": "Okey & 101 Salon Platform - Socket.IO, Neon PostgreSQL, Yetki Hiyerarsisi, Paneller & Java Motor Entegrasyonu",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "java:build": "javac -d java-engine/build java-engine/src/Okey101Engine.java",
+    "java:run": "java -cp java-engine/build Okey101Engine"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "pg": "^8.13.3",
+    "socket.io": "^4.8.1"
+  }
+}
